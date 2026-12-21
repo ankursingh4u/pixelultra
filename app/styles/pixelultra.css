@@ -1,0 +1,423 @@
+/* PixelUltra Brand Theme — Ultraviolet / Fuchsia.
+ *
+ * Deliberately a different *shape* language from the apps in this family, not
+ * just a different hue: soft aurora glows instead of dot grids or accent rails,
+ * squircle gradient icon tiles instead of ringed circles, pill chips instead of
+ * bracketed monospace tags, a tool card GRID instead of numbered rows, and
+ * corner pips on stat cards instead of top cap bars. Colour alone is easy to
+ * mistake for a re-skin; the geometry is what makes it read as its own product.
+ */
+
+:root {
+  --pu-1: #7C3AED;              /* violet 600 — primary */
+  --pu-2: #D946EF;              /* fuchsia    — highlight */
+  --pu-3: #C4B5FD;              /* lavender   — soft highlight */
+  --pu-deep: #2E1065;           /* violet 950 — hero ground */
+  --pu-deeper: #1E0B46;
+  --pu-accent: #7C3AED;
+  --pu-accent-dark: #5B21B6;
+  --pu-ink: #1C1430;            /* purple near-black */
+  --pu-ink-soft: #5D5775;
+  --pu-wash: #F7F4FF;           /* page / panel wash */
+  --pu-wash-2: #EEE8FD;
+  --pu-line: #E2DAF6;           /* hairline on wash */
+  --pu-line-soft: #EFEAFA;
+  --pu-grad: linear-gradient(120deg, #7C3AED 0%, #D946EF 100%);
+  --pu-grad-dark: linear-gradient(120deg, #5B21B6 0%, #A21CAF 100%);
+  --pu-grad-soft: linear-gradient(120deg, #F7F4FF 0%, #FBF3FE 100%);
+  --pu-ring: rgba(124, 58, 237, 0.22);
+  --pu-radius: 14px;
+}
+
+/* ── Primary buttons ─────────────────────────────────────────────────────── */
+.Polaris-Button--variantPrimary {
+  background: var(--pu-grad) !important;
+  border-color: var(--pu-1) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 14px -4px rgba(124, 58, 237, 0.45) !important;
+}
+.Polaris-Button--variantPrimary:hover:not(:disabled) {
+  background: var(--pu-grad-dark) !important;
+  border-color: var(--pu-accent-dark) !important;
+}
+.Polaris-Button--variantPrimary:active:not(:disabled) {
+  background: linear-gradient(120deg, #4C1D95 0%, #86198F 100%) !important;
+}
+/* A disabled button must LOOK disabled. The rule above sets the gradient with
+   !important on every primary button, which overrides Polaris's own disabled
+   styling — so a button that cannot be clicked looks exactly like one that can,
+   and clicking it appears to do nothing. */
+.Polaris-Button--variantPrimary:disabled,
+.Polaris-Button--variantPrimary[aria-disabled="true"] {
+  background: #EEECF2 !important;
+  border-color: #EEECF2 !important;
+  color: #938DA6 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+.Polaris-Button--variantPrimary:disabled .Polaris-Text--root,
+.Polaris-Button--variantPrimary[aria-disabled="true"] .Polaris-Text--root {
+  color: inherit !important;
+}
+
+/* ── Links ───────────────────────────────────────────────────────────────── */
+.Polaris-Link { color: var(--pu-accent) !important; }
+.Polaris-Link:hover { color: var(--pu-accent-dark) !important; }
+
+/* ── Focus rings ─────────────────────────────────────────────────────────── */
+.Polaris-TextField__Input:focus {
+  border-color: var(--pu-accent) !important;
+  box-shadow: 0 0 0 3px var(--pu-ring) !important;
+}
+
+/* ── Checkboxes ──────────────────────────────────────────────────────────── */
+.Polaris-Checkbox__Input:checked + .Polaris-Checkbox__Backdrop {
+  background: var(--pu-accent) !important;
+  border-color: var(--pu-accent) !important;
+}
+
+/* ══ Hero ════════════════════════════════════════════════════════════════ */
+/* A deep violet slab lit by two aurora glows — one fuchsia from the top right,
+   one lavender from the bottom left — with a soft inner highlight along the top
+   edge. Rounded and glowing rather than square and gridded: a night-sky panel,
+   not a console. */
+.pu-hero {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--pu-deep);
+  background-image:
+    radial-gradient(80% 110% at 92% -10%, rgba(217, 70, 239, 0.38) 0%, rgba(217, 70, 239, 0) 55%),
+    radial-gradient(70% 120% at 4% 110%, rgba(124, 58, 237, 0.50) 0%, rgba(124, 58, 237, 0) 60%),
+    linear-gradient(150deg, #341373 0%, #2E1065 45%, #1E0B46 100%);
+  border-radius: var(--pu-radius);
+  padding: 32px 36px;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(28, 20, 48, 0.12),
+    0 24px 48px -24px rgba(46, 16, 101, 0.65);
+}
+/* Faint diagonal sheen so the glows read as light, not flat tint. */
+.pu-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 38%);
+  pointer-events: none; /* decorative only — must not block the hero button */
+  z-index: -1;
+}
+.pu-hero-copy { max-width: 620px; }
+.pu-hero-copy h1 { margin-bottom: 10px; }
+/* Pill chip with a glowing dot — soft and rounded, no brackets, no monospace. */
+.pu-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #F0ABFC;
+  background: rgba(217, 70, 239, 0.14);
+  border: 1px solid rgba(217, 70, 239, 0.40);
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin: 0;
+}
+.pu-hero-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pu-2);
+  box-shadow: 0 0 10px 2px rgba(217, 70, 239, 0.75);
+}
+.pu-hero h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #FFFFFF;
+}
+.pu-hero p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(237, 230, 255, 0.85);
+  margin: 0;
+}
+/* The hero ground is dark, so the brand gradient button would melt into the
+   glows — invert to a solid white chip with violet ink instead. */
+.pu-hero .Polaris-Button--variantPrimary {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: var(--pu-accent-dark) !important;
+  box-shadow: 0 10px 24px -10px rgba(217, 70, 239, 0.70) !important;
+}
+.pu-hero .Polaris-Button--variantPrimary:hover:not(:disabled) {
+  background: #F3E8FF !important;
+  border-color: #F3E8FF !important;
+  color: var(--pu-accent-dark) !important;
+}
+.pu-hero .Polaris-Button--variantPrimary:active:not(:disabled) {
+  background: #E9D5FF !important;
+}
+.pu-hero .Polaris-Button--variantPrimary .Polaris-Text--root { color: inherit !important; }
+
+/* ══ Stat cards ══════════════════════════════════════════════════════════ */
+/* Lavender-washed cards with a small gradient corner pip, label FIRST and the
+   value under it — no top cap bars, no white-card-with-rail. */
+.pu-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .pu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pu-stat {
+  position: relative;
+  background: var(--pu-grad-soft);
+  border: 1px solid var(--pu-line);
+  border-radius: var(--pu-radius);
+  padding: 16px 18px 18px;
+  overflow: hidden;
+  min-width: 0;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.pu-stat::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--pu-grad);
+  transform: rotate(45deg);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+}
+.pu-stat:hover {
+  border-color: #C8B4F4;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -16px rgba(91, 33, 182, 0.50);
+}
+.pu-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pu-ink-soft);
+  margin: 0 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 24px);
+}
+.pu-stat-value {
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pu-ink);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  max-width: 100%;
+}
+/* Word-valued stats read as a status pill, so a long label like "Growth & up"
+   can't wrap into an overlapping headline. */
+.pu-stat-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  padding: 0 12px;
+  border-radius: 999px;
+  margin: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pu-stat-tag--brand     { background: #F3E8FF; color: #5B21B6; border: 1px solid #DDC8F8; }
+.pu-stat-tag--success   { background: #E8F6EE; color: #0C6B45; border: 1px solid #C6E7D7; }
+.pu-stat-tag--attention { background: #FFF6E5; color: #7A4F00; border: 1px solid #F2DDB0; }
+.pu-stat-tag--subdued   { background: #F2F1F6; color: #5D5775; border: 1px solid #E4E2EC; }
+
+/* ══ Page header ═════════════════════════════════════════════════════════ */
+/* A white card with a gradient squircle glyph tile and a soft violet shadow —
+   no underline bar, no tinted wash strip, no ringed circle. */
+.pu-pagehead {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid var(--pu-line);
+  border-radius: var(--pu-radius);
+  padding: 16px 20px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -14px rgba(91, 33, 182, 0.35);
+}
+.pu-pagehead-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--pu-grad);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 6px 14px -6px rgba(124, 58, 237, 0.60);
+}
+.pu-pagehead-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pu-ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.pu-pagehead-sub {
+  font-size: 12px;
+  color: var(--pu-ink-soft);
+  margin: 2px 0 0 0;
+}
+
+/* ══ Tool cards ══════════════════════════════════════════════════════════ */
+/* A responsive grid of upright cards — gradient squircle tile on top, copy in
+   the middle, CTA pinned to the bottom — instead of numbered horizontal rows. */
+.pu-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .pu-tools { grid-template-columns: 1fr; }
+}
+.pu-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--pu-line);
+  border-radius: var(--pu-radius);
+  padding: 22px 20px 20px;
+  min-width: 0;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.pu-tool:hover {
+  border-color: #C8B4F4;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgba(91, 33, 182, 0.45);
+}
+.pu-tool-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--pu-grad);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: 0 8px 16px -8px rgba(124, 58, 237, 0.65);
+}
+.pu-tool--locked .pu-tool-icon {
+  background: var(--pu-wash-2);
+  color: var(--pu-accent-dark);
+  box-shadow: none;
+}
+.pu-tool-body { flex: 1; }
+.pu-tool-cta { margin-top: 4px; }
+
+/* ══ Product rows ════════════════════════════════════════════════════════ */
+/* A status pip in place of a rail: a small rotated square whose colour is the
+   optimization state, readable before any text is. */
+.pu-product {
+  position: relative;
+  border-radius: var(--pu-radius);
+  overflow: hidden;
+}
+.pu-product::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  z-index: 1;
+  background: #DDDAE6;
+}
+.pu-product--done::before    { background: linear-gradient(135deg, #7C3AED 0%, #D946EF 100%); }
+.pu-product--partial::before { background: linear-gradient(135deg, #F6C65B 0%, #D99B13 100%); }
+.pu-product--todo::before    { background: linear-gradient(135deg, #D4D0E0 0%, #B4AEC6 100%); }
+.pu-product--active::before  { background: #D946EF; }
+
+/* ══ Image tiles (live run) ══════════════════════════════════════════════ */
+.pu-tile-label {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* ══ Section label ═══════════════════════════════════════════════════════ */
+/* A centred gradient dot flanked by the label — used above groups on the
+   denser pages in place of plain headings. */
+.pu-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--pu-accent-dark);
+  margin: 0;
+}
+.pu-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pu-grad);
+  flex-shrink: 0;
+}
+.pu-eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--pu-line) 0%, rgba(226, 218, 246, 0) 100%);
+}
+
+/* ══ Step badge ══════════════════════════════════════════════════════════ */
+/* Gradient circle rather than a squared chip. */
+.pu-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pu-grad);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}

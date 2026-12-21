@@ -1,0 +1,231 @@
+/* Public legal pages (privacy policy). Outside Polaris — these have to render
+   for a Shopify reviewer or a merchant who has not installed the app — so the
+   layout is plain CSS, but it reads the --pu-* brand tokens from
+   app/styles/pixelultra.css, which root.jsx loads globally. */
+
+.page {
+  min-height: 100vh;
+  padding: 56px 24px 80px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, var(--pu-wash, #F7F4FF) 0%, #FFFFFF 340px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--pu-ink, #1C1430);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* Header — the same pill eyebrow chip as the app, over a soft hairline. */
+.header {
+  padding: 0 0 26px 0;
+  border-bottom: 1px solid var(--pu-line, #E2DAF6);
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pu-accent-dark, #5B21B6);
+  background: #F3E8FF;
+  border: 1px solid #DDC8F8;
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin: 0 0 14px 0;
+}
+
+.title {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0 0 10px 0;
+}
+
+.updated {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pu-ink-soft, #5D5775);
+  margin: 0;
+}
+
+.intro {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--pu-ink-soft, #5D5775);
+  margin: 0 0 40px 0;
+}
+
+/* Numbered sections. The counter lives on .wrap so the numbers run in document
+   order without being hard-coded into the markup. */
+.wrap {
+  counter-reset: section;
+}
+
+.section {
+  margin: 0 0 34px 0;
+}
+
+.h2 {
+  counter-increment: section;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px 0;
+}
+
+.h2::before {
+  content: counter(section, decimal-leading-zero);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pu-accent, #7C3AED);
+  flex-shrink: 0;
+}
+
+.p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3D3655;
+  margin: 0 0 12px 0;
+}
+
+.p:last-child { margin-bottom: 0; }
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+}
+
+.list > li {
+  position: relative;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #3D3655;
+  padding: 4px 0 4px 20px;
+}
+
+.list > li::before {
+  content: "\2726"; /* ✦ — matches the feature bullets in the app */
+  position: absolute;
+  left: 0;
+  top: 4px;
+  color: var(--pu-accent, #7C3AED);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.term {
+  font-weight: 700;
+  color: var(--pu-ink, #1C1430);
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--pu-wash, #F7F4FF);
+  border: 1px solid var(--pu-line-soft, #EFEAFA);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+/* Callout for the "we never touch customer data" statement — the single thing a
+   reviewer most wants to find. */
+.callout {
+  background: var(--pu-grad-soft, linear-gradient(120deg, #F7F4FF 0%, #FBF3FE 100%));
+  border: 1px solid var(--pu-line, #E2DAF6);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 0 0 40px 0;
+  box-shadow: 0 8px 20px -16px rgba(91, 33, 182, 0.40);
+}
+
+.calloutTitle {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--pu-accent-dark, #5B21B6);
+  margin: 0 0 6px 0;
+}
+
+.calloutBody {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3D3655;
+  margin: 0;
+}
+
+/* Data table — what is stored, where, and for how long. */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--pu-line, #E2DAF6);
+  border-radius: 16px;
+  margin: 0 0 12px 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 520px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pu-ink-soft, #5D5775);
+  background: var(--pu-wash, #F7F4FF);
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--pu-line, #E2DAF6);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 14px;
+  line-height: 1.55;
+  color: #3D3655;
+  border-bottom: 1px solid var(--pu-line-soft, #EFEAFA);
+  vertical-align: top;
+}
+
+.table tr:last-child td { border-bottom: none; }
+
+.footer {
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--pu-line, #E2DAF6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--pu-ink-soft, #5D5775);
+}
+
+.link {
+  color: var(--pu-accent, #7C3AED);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover { text-decoration: underline; }
+
+@media only screen and (max-width: 40rem) {
+  .page { padding: 36px 18px 60px; }
+  .title { font-size: 26px; }
+  .intro { font-size: 15px; }
+}
