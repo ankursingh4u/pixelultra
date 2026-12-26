@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1600px; height:900px; overflow:hidden; }
+  body {
+    font-family:'Segoe UI', -apple-system, Roboto, sans-serif;
+    background:
+      radial-gradient(70% 90% at 95% -5%, rgba(217,70,239,.35) 0%, rgba(217,70,239,0) 55%),
+      radial-gradient(60% 90% at -5% 105%, rgba(124,58,237,.45) 0%, rgba(124,58,237,0) 60%),
+      linear-gradient(145deg, #341373 0%, #2E1065 45%, #1E0B46 100%);
+    display:flex; align-items:center; padding:0 70px; position:relative; color:#fff;
+  }
+  .glow-dot { position:absolute; border-radius:50%; filter:blur(2px); }
+  .d1 { width:14px; height:14px; background:#D946EF; top:90px; left:620px; opacity:.8; box-shadow:0 0 24px 6px rgba(217,70,239,.8); }
+  .d2 { width:9px; height:9px; background:#C4B5FD; bottom:120px; left:520px; opacity:.7; box-shadow:0 0 18px 4px rgba(196,181,253,.7); }
+  .left { width:560px; flex-shrink:0; z-index:2; }
+  .chip {
+    display:inline-flex; align-items:center; gap:10px; font-size:17px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:#F0ABFC;
+    background:rgba(217,70,239,.14); border:1.5px solid rgba(217,70,239,.45);
+    border-radius:999px; padding:9px 22px; margin-bottom:30px;
+  }
+  .chip::before { content:""; width:10px; height:10px; border-radius:50%; background:#D946EF; box-shadow:0 0 14px 3px rgba(217,70,239,.8); }
+  h1 { font-size:64px; line-height:1.08; font-weight:800; letter-spacing:-1.5px; margin-bottom:22px; }
+  h1 .accent { background:linear-gradient(100deg,#E879F9 0%, #A78BFA 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h1 .underline { position:relative; white-space:nowrap; }
+  h1 .underline::after { content:""; position:absolute; left:2px; right:2px; bottom:-6px; height:6px; border-radius:3px; background:linear-gradient(90deg,#D946EF,#7C3AED); }
+  .sub { font-size:23px; line-height:1.5; color:rgba(233,225,255,.85); margin-bottom:42px; max-width:520px; }
+  .feature { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  .f-ic {
+    width:56px; height:56px; border-radius:16px; flex-shrink:0;
+    background:linear-gradient(120deg,#7C3AED,#D946EF); display:flex; align-items:center; justify-content:center;
+    font-size:26px; box-shadow:0 10px 24px -8px rgba(217,70,239,.65), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .f-tx { font-size:21px; font-weight:600; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:13px 22px; }
+  /* Browser mock */
+  .mock {
+    position:absolute; right:-40px; top:50%; transform:translateY(-50%) perspective(2200px) rotateY(-7deg) rotateX(1.5deg);
+    width:880px; background:#F7F4FF; border-radius:22px; overflow:hidden;
+    box-shadow: 0 50px 110px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12), 0 0 90px -20px rgba(217,70,239,.45);
+  }
+  .bar { height:52px; background:#fff; display:flex; align-items:center; padding:0 22px; gap:9px; border-bottom:1px solid #EDE8FA; }
+  .dot { width:14px; height:14px; border-radius:50%; }
+  .url { margin-left:18px; flex:1; height:30px; background:#F2EEFC; border-radius:8px; display:flex; align-items:center; padding:0 14px; color:#7A6FA3; font-size:14px; font-weight:600; }
+  .page { padding:26px 28px 34px; }
+  .hero {
+    border-radius:16px; padding:26px 28px; color:#fff; margin-bottom:18px; position:relative; overflow:hidden;
+    background: radial-gradient(80% 120% at 92% -10%, rgba(217,70,239,.4) 0%, rgba(217,70,239,0) 55%), linear-gradient(150deg,#341373, #2E1065 55%, #1E0B46);
+  }
+  .hero .tag { display:inline-flex; align-items:center; gap:7px; font-size:11px; font-weight:700; letter-spacing:.12em; color:#F0ABFC; background:rgba(217,70,239,.16); border:1px solid rgba(217,70,239,.4); border-radius:999px; padding:4px 12px; margin-bottom:12px; }
+  .hero .tag::before { content:""; width:7px; height:7px; border-radius:50%; background:#D946EF; box-shadow:0 0 8px 2px rgba(217,70,239,.8); }
+  .hero h2 { font-size:28px; font-weight:800; letter-spacing:-.5px; margin-bottom:6px; }
+  .hero p { font-size:14px; color:rgba(233,225,255,.82); max-width:420px; }
+  .hero .cta { position:absolute; right:26px; top:50%; transform:translateY(-50%); background:#fff; color:#5B21B6; font-weight:700; font-size:15px; padding:12px 24px; border-radius:11px; box-shadow:0 12px 26px -10px rgba(217,70,239,.7); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .stat { position:relative; background:linear-gradient(120deg,#F7F4FF,#FBF3FE); border:1px solid #E2DAF6; border-radius:14px; padding:14px 16px; }
+  .stat::after { content:""; position:absolute; top:12px; right:12px; width:9px; height:9px; border-radius:3px; transform:rotate(45deg); background:linear-gradient(120deg,#7C3AED,#D946EF); }
+  .stat .lb { font-size:10px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:#5D5775; margin-bottom:7px; }
+  .stat .vl { font-size:24px; font-weight:800; color:#1C1430; letter-spacing:-.5px; }
+  .stat .pill { display:inline-block; font-size:12px; font-weight:700; color:#5B21B6; background:#F3E8FF; border:1px solid #DDC8F8; border-radius:999px; padding:4px 13px; }
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .tool { background:#fff; border:1px solid #E2DAF6; border-radius:14px; padding:16px; }
+  .t-ic { width:38px; height:38px; border-radius:11px; background:linear-gradient(120deg,#7C3AED,#D946EF); display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; margin-bottom:10px; box-shadow:0 7px 14px -6px rgba(124,58,237,.6); }
+  .tool .tt { font-size:14px; font-weight:700; color:#1C1430; margin-bottom:4px; }
+  .tool .td { font-size:11px; color:#5D5775; line-height:1.45; margin-bottom:10px; }
+  .tool .tb { height:30px; border-radius:999px; background:linear-gradient(120deg,#7C3AED,#D946EF); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+</style></head><body>
+  <div class="glow-dot d1"></div><div class="glow-dot d2"></div>
+  <div class="left">
+    <div class="chip">PixelUltra</div>
+    <h1>Your file library, <span class="accent">cleaned&nbsp;up</span> and <span class="underline">working for SEO</span></h1>
+    <p class="sub">Find duplicates, delete dead files, and let AI fix filenames, alt text and meta tags — without touching a single product page.</p>
+    <div class="feature"><div class="f-ic">▦</div><div class="f-tx">Find duplicate files by content</div></div>
+    <div class="feature"><div class="f-ic">◎</div><div class="f-tx">Clear out files no product uses</div></div>
+    <div class="feature"><div class="f-ic">✦</div><div class="f-tx">AI alt text, filenames &amp; meta tags</div></div>
+  </div>
+  <div class="mock">
+    <div class="bar">
+      <div class="dot" style="background:#FF5F57"></div><div class="dot" style="background:#FEBC2E"></div><div class="dot" style="background:#28C840"></div>
+      <div class="url">⌂&nbsp;&nbsp;yourstore.myshopify.com / apps / pixelultra</div>
+    </div>
+    <div class="page">
+      <div class="hero">
+        <div class="tag">PIXELULTRA</div>
+        <h2>Every file accounted for.</h2>
+        <p>Hunt down duplicates, clear out dead weight, and rename in bulk.</p>
+        <div class="cta">Scan for duplicates</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="lb">Current plan</div><span class="pill">Growth</span></div>
+        <div class="stat"><div class="lb">Files in library</div><div class="vl">1,284</div></div>
+        <div class="stat"><div class="lb">Storage</div><div class="vl">2.4 GB</div></div>
+        <div class="stat"><div class="lb">Operations left</div><div class="vl">14,210</div></div>
+      </div>
+      <div class="tools">
+        <div class="tool"><div class="t-ic">▦</div><div class="tt">Duplicate Finder</div><div class="td">Scan your library for exact duplicates by content and clean up copies in bulk.</div><div class="tb">Find duplicates</div></div>
+        <div class="tool"><div class="t-ic">☰</div><div class="tt">Alt Text Manager</div><div class="td">Fill in missing image alt text — from a template or written by AI vision.</div><div class="tb">Fix alt text</div></div>
+        <div class="tool"><div class="t-ic">✦</div><div class="tt">AI Meta Tags</div><div class="td">AI drafts meta titles and descriptions. You review every suggestion.</div><div class="tb">Draft meta tags</div></div>
+      </div>
+    </div>
+  </div>
+</body></html>
