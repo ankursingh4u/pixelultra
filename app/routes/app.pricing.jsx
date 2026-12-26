@@ -11,7 +11,10 @@ export const loader = async ({ request }) => {
   let pricingUrl = managedPricingUrl(session.shop);
   try {
     const state = await getBillingState(admin, session.shop);
-    if (state.hasActivePlan) throw redirect("/app");
+    // Keep the embedded-app params (host, id_token, …) across the redirect so
+    // a deep link doesn't strand the merchant on the token bounce page.
+    if (state.hasActivePlan)
+      throw redirect(`/app${new URL(request.url).search}`);
     pricingUrl = managedPricingUrl(session.shop, state.appHandle);
   } catch (e) {
     if (e instanceof Response) throw e;

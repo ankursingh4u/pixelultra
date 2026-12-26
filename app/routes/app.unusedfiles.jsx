@@ -40,7 +40,12 @@ async function requireUnusedEntitlement(request) {
   } catch (e) {
     if (e instanceof Response) throw e;
   }
-  if (!entitled(plan, "unused")) throw redirect("/app/billing");
+  // Preserve the query string: on a direct deep link the request carries the
+  // embedded-app params (host, id_token, shop, …), and a bare "/app/billing"
+  // redirect would land without them — stranding the merchant on the token
+  // bounce page instead of the billing page.
+  if (!entitled(plan, "unused"))
+    throw redirect(`/app/billing${new URL(request.url).search}`);
   return { admin, session };
 }
 
