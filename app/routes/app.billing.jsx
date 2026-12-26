@@ -28,9 +28,11 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 // promise to a paying merchant.
 const FEATURE_LABELS = {
   duplicates: "Duplicate finder & bulk cleanup",
-  rename: "Bulk rename with preview",
-  alttext: "Bulk alt text for image SEO",
+  rename: "Bulk rename with preview (incl. AI filenames)",
+  alttext: "Bulk alt text for image SEO (incl. AI vision)",
+  meta: "AI meta titles & descriptions for products",
   unused: "Unused-file detection",
+  audit: "Storefront SEO audit (up to 500 pages)",
 };
 
 export const loader = async ({ request }) => {

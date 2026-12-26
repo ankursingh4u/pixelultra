@@ -14,6 +14,8 @@ Built on React Router 7 + Shopify Polaris + Prisma (PostgreSQL).
 | Unused Files | `/app/unusedfiles` | `unused` (Growth+) |
 | Bulk Rename | `/app/bulkrename` | `rename` (Starter+) |
 | Alt Text Manager | `/app/alttext` | `alttext` (Starter+) |
+| AI Meta Tags | `/app/metatags` | `meta` (Growth+) |
+| SEO Audit | `/app/seoaudit` | `audit` (Growth+) |
 | Billing | `/app/billing` | — |
 | Pricing wall | `/app/pricing` | shown when no active plan |
 | Privacy policy (public) | `/privacy` | — |
@@ -36,9 +38,21 @@ check and the Coolify proxy).
   match the original (Files API rule) and videos can't be renamed, so both are
   enforced in the transform. Every change is previewed before apply.
 - **Alt Text Manager** — `fileUpdate` with a new `alt`, built from a template
-  (`{name}` = cleaned-up filename). By default only images with empty alt are
-  touched; overwriting existing alt is an explicit checkbox. Previewed before
-  apply; each applied update is one metered operation.
+  (`{name}` = cleaned-up filename) or written by AI vision. By default only
+  images with empty alt are touched; overwriting existing alt is an explicit
+  checkbox. Previewed before apply; each applied update is one metered
+  operation.
+- **AI Meta Tags** — the AI drafts a meta title (≤60 chars) and description
+  (≤155 chars) per product from its title/description; writes go through
+  `productUpdate`'s `seo` field only. Each applied product is one metered
+  operation.
+- **SEO Audit** — crawls the storefront's public sitemap (up to 500 pages)
+  and checks titles, meta descriptions, H1s, image alt coverage and
+  canonicals. Free (nothing written, nothing metered).
+
+AI features call OpenRouter (`OPENROUTER_API_KEY`, model via `AI_MODEL`,
+default `openai/gpt-4o-mini`) and degrade to a clear in-app banner when the
+key is unset.
 
 Metering: fresh duplicate-scan hashes and applied renames count against the
 plan's monthly `monthlyFiles` quota; deletes, previews, unused-file scans, and

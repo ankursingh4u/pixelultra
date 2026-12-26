@@ -14,6 +14,7 @@ import { getBillingStateCached } from "../billing.server";
 import { entitled } from "../plans.server";
 import { getRemaining, reserveFiles, refundFiles } from "../usage.server";
 import { listFiles, updateAlts } from "../media.server";
+import { aiSuggestAlts, aiConfigured, AI_BATCH_CAP } from "../ai.server";
 import { thumb } from "../format";
 import {
   Page,
@@ -30,6 +31,7 @@ import {
   Box,
   Divider,
   Badge,
+  Select,
 } from "@shopify/polaris";
 
 async function requireAltTextEntitlement(request) {
@@ -52,7 +54,7 @@ async function requireAltTextEntitlement(request) {
 export const loader = async ({ request }) => {
   const { session, plan } = await requireAltTextEntitlement(request);
   const remaining = await getRemaining(session.shop, plan).catch(() => 0);
-  return { remaining };
+  return { remaining, aiReady: aiConfigured() };
 };
 
 // "IMG_2041_final-v2.jpg" → "Img 2041 final v2". Good-enough default alt; the
@@ -105,34 +107,79 @@ export const action = async ({ request }) => {
   }
 
   // default: preview
+  const method = String(form.get("method") || "template");
   const template = String(form.get("template") || "{name}");
   const overwrite = form.get("overwrite") === "on" || form.get("overwrite") === "true";
   const { files, truncated } = await listFiles(admin, { query: "media_type:IMAGE" });
-  const proposals = [];
+  let candidates = [];
   let skippedExisting = 0;
   for (const f of files) {
     if (f.type !== "image") continue;
     if (f.alt && !overwrite) { skippedExisting++; continue; }
-    const alt = buildAlt(template, f);
-    if (!alt || alt === f.alt) continue;
-    proposals.push({
-      id: f.id,
-      filename: f.filename,
-      previewUrl: thumb(f.previewUrl, 120),
-      from: f.alt || "",
-      to: alt,
-    });
+    candidates.push(f);
   }
-  return { proposals, truncated, skippedExisting, overwrite };
+
+  const proposals = [];
+  const aiErrors = [];
+  let capped = 0;
+  if (method === "ai") {
+    // Vision pass: the model looks at each image and writes descriptive alt.
+    capped = Math.max(0, candidates.length - AI_BATCH_CAP);
+    candidates = candidates.slice(0, AI_BATCH_CAP);
+    let suggestions;
+    try {
+      suggestions = await aiSuggestAlts(
+        candidates.map((f) => ({ id: f.id, filename: f.filename, url: f.url })),
+      );
+    } catch (err) {
+      return { error: err?.message || String(err) };
+    }
+    const byId = new Map(suggestions.map((s) => [s.id, s]));
+    for (const f of candidates) {
+      const s = byId.get(f.id);
+      if (!s) continue;
+      if (s.error) { aiErrors.push(`${f.filename}: ${s.error}`); continue; }
+      if (!s.suggestion || s.suggestion === f.alt) continue;
+      proposals.push({
+        id: f.id,
+        filename: f.filename,
+        previewUrl: thumb(f.previewUrl, 120),
+        from: f.alt || "",
+        to: s.suggestion,
+      });
+    }
+  } else {
+    for (const f of candidates) {
+      const alt = buildAlt(template, f);
+      if (!alt || alt === f.alt) continue;
+      proposals.push({
+        id: f.id,
+        filename: f.filename,
+        previewUrl: thumb(f.previewUrl, 120),
+        from: f.alt || "",
+        to: alt,
+      });
+    }
+  }
+  return {
+    proposals,
+    truncated,
+    skippedExisting,
+    overwrite,
+    method,
+    aiErrors: aiErrors.slice(0, 5),
+    capped,
+  };
 };
 
 export default function AltTextManager() {
-  const { remaining } = useLoaderData();
+  const { remaining, aiReady } = useLoaderData();
   const data = useActionData();
   const navigation = useNavigation();
   const busy = navigation.state === "submitting";
   const fmt = (n) => Number(n || 0).toLocaleString();
 
+  const [method, setMethod] = useState("template");
   const [template, setTemplate] = useState("{name}");
   const [overwrite, setOverwrite] = useState(false);
   const [excluded, setExcluded] = useState({});
@@ -152,6 +199,18 @@ export default function AltTextManager() {
             <Form method="post">
               <input type="hidden" name="intent" value="preview" />
               <BlockStack gap="300">
+                <Select
+                  label="How to write the alt text"
+                  name="method"
+                  options={[
+                    { label: "From the filename (template)", value: "template" },
+                    { label: "AI — the model looks at each image and describes it", value: "ai", disabled: !aiReady },
+                  ]}
+                  value={method}
+                  onChange={setMethod}
+                  helpText={!aiReady ? "AI is not configured on this deployment (OPENROUTER_API_KEY is missing)." : undefined}
+                />
+                {method === "template" && (
                 <TextField
                   label="Alt text template"
                   name="template"
@@ -160,6 +219,7 @@ export default function AltTextManager() {
                   autoComplete="off"
                   helpText={'"{name}" becomes the cleaned-up filename — e.g. "summer-sale_banner 2.jpg" → "Summer sale banner 2". Add your own words around it: "{name} — Acme Co".'}
                 />
+                )}
                 <Checkbox
                   label="Also overwrite images that already have alt text"
                   name="overwrite"
@@ -201,6 +261,16 @@ export default function AltTextManager() {
               {data.truncated && (
                 <Banner tone="warning">
                   Your library is larger than one pass covers — the preview is based on the newest images.
+                </Banner>
+              )}
+              {data.capped > 0 && (
+                <Banner tone="info">
+                  {`${fmt(data.capped)} more image${data.capped === 1 ? "" : "s"} match — apply this batch, then run the preview again for the rest.`}
+                </Banner>
+              )}
+              {data.aiErrors?.length > 0 && (
+                <Banner tone="warning">
+                  {`The AI failed on some images: ${data.aiErrors.join("; ")}`}
                 </Banner>
               )}
               {data.skippedExisting > 0 && !data.overwrite && (

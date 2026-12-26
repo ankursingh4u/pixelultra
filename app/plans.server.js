@@ -21,9 +21,11 @@
 // UI lands, not before.
 export const FEATURES = [
   "duplicates", // duplicate finder (content-hash scan + cleanup)
-  "rename",     // bulk rename
-  "alttext",    // bulk alt-text fill for image SEO
+  "rename",     // bulk rename (incl. AI filename suggestions)
+  "alttext",    // bulk alt-text fill for image SEO (incl. AI vision)
+  "meta",       // AI meta title/description for products
   "unused",     // files not used by any product + bulk cleanup
+  "audit",      // storefront SEO audit (sitemap crawl, up to 500 pages)
 ];
 
 function feat(...enabled) {
@@ -58,7 +60,7 @@ export const PLANS = [
     price: 49,
     priceAnnual: 490,
     monthlyFiles: 15000,
-    features: feat("duplicates", "rename", "alttext", "unused"),
+    features: feat("duplicates", "rename", "alttext", "meta", "unused", "audit"),
   },
   {
     tier: "pro",
@@ -67,7 +69,7 @@ export const PLANS = [
     priceAnnual: 2499,
     monthlyFiles: 50000,
     // Same capabilities as Growth; Pro is purely a higher monthly quota.
-    features: feat("duplicates", "rename", "alttext", "unused"),
+    features: feat("duplicates", "rename", "alttext", "meta", "unused", "audit"),
   },
 ];
 

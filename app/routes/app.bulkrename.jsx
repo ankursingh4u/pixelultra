@@ -13,6 +13,7 @@ import { getBillingStateCached } from "../billing.server";
 import { entitled } from "../plans.server";
 import { getRemaining, reserveFiles, refundFiles } from "../usage.server";
 import { listFiles, renameFiles } from "../media.server";
+import { aiSuggestFilenames, aiConfigured, AI_BATCH_CAP } from "../ai.server";
 import {
   Page,
   Layout,
@@ -50,7 +51,7 @@ async function requireRenameEntitlement(request) {
 export const loader = async ({ request }) => {
   const { session, plan } = await requireRenameEntitlement(request);
   const remaining = await getRemaining(session.shop, plan).catch(() => 0);
-  return { remaining };
+  return { remaining, aiReady: aiConfigured() };
 };
 
 const splitExt = (name) => {
@@ -121,6 +122,36 @@ export const action = async ({ request }) => {
 
   // default: preview
   const params = readParams(form);
+
+  // AI mode: the model looks at each image and proposes an SEO filename.
+  // Images only (it needs pixels to look at); extension always preserved.
+  if (params.mode === "ai") {
+    const { files, truncated } = await listFiles(admin, { query: "media_type:IMAGE" });
+    let candidates = files.filter((f) => f.type === "image" && f.filename && f.url);
+    const capped = Math.max(0, candidates.length - AI_BATCH_CAP);
+    candidates = candidates.slice(0, AI_BATCH_CAP);
+    let suggestions;
+    try {
+      suggestions = await aiSuggestFilenames(
+        candidates.map((f) => ({ id: f.id, filename: f.filename, url: f.url })),
+      );
+    } catch (err) {
+      return { error: err?.message || String(err) };
+    }
+    const byId = new Map(suggestions.map((s) => [s.id, s]));
+    const proposals = [];
+    const aiErrors = [];
+    for (const f of candidates) {
+      const s = byId.get(f.id);
+      if (!s) continue;
+      if (s.error) { aiErrors.push(`${f.filename}: ${s.error}`); continue; }
+      const [, ext] = splitExt(f.filename);
+      const next = `${s.suggestion}${ext}`;
+      if (next !== f.filename) proposals.push({ id: f.id, from: f.filename, to: next });
+    }
+    return { proposals, truncated, params, aiErrors: aiErrors.slice(0, 5), capped };
+  }
+
   if (params.mode === "findreplace" && !params.find && !params.clean) {
     return { error: "Enter text to find (or enable clean-up) to preview changes." };
   }
@@ -137,7 +168,7 @@ export const action = async ({ request }) => {
 };
 
 export default function BulkRename() {
-  const { remaining } = useLoaderData();
+  const { remaining, aiReady } = useLoaderData();
   const data = useActionData();
   const navigation = useNavigation();
   const busy = navigation.state === "submitting";
@@ -173,9 +204,11 @@ export default function BulkRename() {
                     { label: "Find & replace", value: "findreplace" },
                     { label: "Add prefix", value: "prefix" },
                     { label: "Add suffix (before extension)", value: "suffix" },
+                    { label: "AI — SEO filename from what's in the image", value: "ai", disabled: !aiReady },
                   ]}
                   value={mode}
                   onChange={setMode}
+                  helpText={mode === "ai" ? "The model looks at each image and proposes a descriptive, hyphenated filename. Images only; extensions are kept." : undefined}
                 />
                 {mode === "findreplace" && (
                   <InlineStack gap="300">
@@ -231,6 +264,16 @@ export default function BulkRename() {
               {data.truncated && (
                 <Banner tone="warning">
                   Your library is larger than one pass covers — the preview is based on the newest files.
+                </Banner>
+              )}
+              {data.capped > 0 && (
+                <Banner tone="info">
+                  {`${fmt(data.capped)} more image${data.capped === 1 ? "" : "s"} match — apply this batch, then run the preview again for the rest.`}
+                </Banner>
+              )}
+              {data.aiErrors?.length > 0 && (
+                <Banner tone="warning">
+                  {`The AI failed on some images: ${data.aiErrors.join("; ")}`}
                 </Banner>
               )}
               {proposals.length === 0 ? (

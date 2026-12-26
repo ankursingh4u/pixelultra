@@ -33,7 +33,7 @@ export const loader = async ({ request }) => {
   // refuses — so the wall was never what protected paid features. Free now gets
   // the app it is entitled to (media overview, duplicate finder) and upgrade
   // paths live on the home page and Billing.
-  let features = { rename: false, alttext: false, unused: false };
+  let features = { rename: false, alttext: false, meta: false, unused: false, audit: false };
   try {
     // Cached per-shop (positive results only) so paying merchants don't pay a
     // Shopify roundtrip on every click; a fresh subscribe still unlocks
@@ -43,7 +43,9 @@ export const loader = async ({ request }) => {
     features = {
       rename: entitled(state.plan, "rename"),
       alttext: entitled(state.plan, "alttext"),
+      meta: entitled(state.plan, "meta"),
       unused: entitled(state.plan, "unused"),
+      audit: entitled(state.plan, "audit"),
     };
   } catch (e) {
     // Propagate redirect Responses (e.g. OAuth flow initiated by the library),
@@ -98,6 +100,12 @@ export default function App() {
           )}
           {features?.alttext && (
             <a href="/app/alttext">Alt Text</a>
+          )}
+          {features?.meta && (
+            <a href="/app/metatags">AI Meta Tags</a>
+          )}
+          {features?.audit && (
+            <a href="/app/seoaudit">SEO Audit</a>
           )}
           <a href="/app/billing">Billing</a>
         </ui-nav-menu>

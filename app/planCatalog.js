@@ -50,8 +50,9 @@ export const PLAN_TIERS = [
     features: [
       "15,000 file operations / month",
       "Everything in Starter",
-      "Unused-file detection",
-      "Bulk cleanup of unreferenced files",
+      "AI meta titles & descriptions",
+      "Storefront SEO audit (500 pages)",
+      "Unused-file detection & cleanup",
     ],
   },
   {
