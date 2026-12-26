@@ -172,15 +172,23 @@ export async function aiSuggestMeta(products) {
               "Write SEO meta tags for this Shopify product.\n" +
               `Product title: ${p.title}\n` +
               `Product description: ${(p.description || "").slice(0, 600)}\n\n` +
-              "Reply with EXACTLY two lines and nothing else:\n" +
-              "TITLE: <meta title, max 60 characters, compelling, includes the product name>\n" +
-              "DESCRIPTION: <meta description, max 155 characters, benefit-led, no quotes>",
+              "Reply with EXACTLY two lines and nothing else. Plain text only — " +
+              "no HTML, no angle brackets, no quotes:\n" +
+              "TITLE: the meta title (max 60 characters, compelling, includes the product name)\n" +
+              "DESCRIPTION: the meta description (max 155 characters, benefit-led)",
           },
         ],
         { maxTokens: 120 },
       );
-      const title = /TITLE:\s*(.+)/i.exec(text)?.[1]?.trim().slice(0, 70);
-      const description = /DESCRIPTION:\s*(.+)/i.exec(text)?.[1]?.trim().slice(0, 320);
+      // Belt and braces: strip any HTML wrapper a chatty model still adds.
+      const clean = (s) =>
+        s
+          ?.replace(/<meta[^>]*?(?:title|description|content)\s*=\s*["']?/i, "")
+          .replace(/["']?\s*\/?>\s*$/g, "")
+          .replace(/^["'<]+|["'>]+$/g, "")
+          .trim();
+      const title = clean(/TITLE:\s*(.+)/i.exec(text)?.[1])?.slice(0, 70);
+      const description = clean(/DESCRIPTION:\s*(.+)/i.exec(text)?.[1])?.slice(0, 320);
       if (!title || !description) throw new Error("could not parse AI reply");
       return { id: p.id, metaTitle: title, metaDescription: description };
     } catch (err) {

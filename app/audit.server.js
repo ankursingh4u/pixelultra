@@ -64,7 +64,10 @@ async function collectUrls(shopUrl, max) {
   const out = [];
   for (const u of urls) {
     try {
-      if (new URL(u).host !== host) continue;
+      const parsed = new URL(u);
+      if (parsed.host !== host) continue;
+      // Only audit HTML pages — sitemaps sometimes list plain files.
+      if (/\.(md|txt|pdf|xml|json|jpe?g|png|gif|webp|svg)$/i.test(parsed.pathname)) continue;
     } catch { continue; }
     if (seen.has(u)) continue;
     seen.add(u);
