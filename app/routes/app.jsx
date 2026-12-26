@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useLoaderData, useRouteError } from "react-router";
+import { Outlet, redirect, useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider as ShopifyAppProvider } from "@shopify/shopify-app-react-router/react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
@@ -16,6 +16,25 @@ function isExpiredToken(e) {
 }
 
 export const loader = async ({ request }) => {
+  // Install/open hit from OUTSIDE the admin (shop known, no id_token, not
+  // embedded): 302 straight into the embedded app in the Shopify admin instead
+  // of serving the session-token bounce page. Inside the admin the app loads
+  // with an id_token and token exchange authenticates immediately — this is
+  // what the App Store's "immediately authenticates after install" and
+  // "redirects to app UI" checks look for. Normal in-admin loads always carry
+  // embedded=1 and an id_token, so they never take this branch.
+  const url = new URL(request.url);
+  const shopParam = url.searchParams.get("shop") || "";
+  if (
+    /^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$/.test(shopParam) &&
+    !url.searchParams.get("id_token") &&
+    url.searchParams.get("embedded") !== "1"
+  ) {
+    const store = shopParam.replace(".myshopify.com", "");
+    // eslint-disable-next-line no-undef
+    throw redirect(`https://admin.shopify.com/store/${store}/apps/${process.env.SHOPIFY_API_KEY}`);
+  }
+
   const { admin, session } = await authenticate.admin(request);
 
   // No subscription is NOT a locked door.
