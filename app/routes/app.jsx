@@ -33,7 +33,7 @@ export const loader = async ({ request }) => {
   // refuses — so the wall was never what protected paid features. Free now gets
   // the app it is entitled to (media overview, duplicate finder) and upgrade
   // paths live on the home page and Billing.
-  let features = { rename: false, unused: false };
+  let features = { rename: false, alttext: false, unused: false };
   try {
     // Cached per-shop (positive results only) so paying merchants don't pay a
     // Shopify roundtrip on every click; a fresh subscribe still unlocks
@@ -42,6 +42,7 @@ export const loader = async ({ request }) => {
     // Entitlement booleans drive which nav items render (Rename, Unused files).
     features = {
       rename: entitled(state.plan, "rename"),
+      alttext: entitled(state.plan, "alttext"),
       unused: entitled(state.plan, "unused"),
     };
   } catch (e) {
@@ -94,6 +95,9 @@ export default function App() {
           )}
           {features?.rename && (
             <a href="/app/bulkrename">Bulk Rename</a>
+          )}
+          {features?.alttext && (
+            <a href="/app/alttext">Alt Text</a>
           )}
           <a href="/app/billing">Billing</a>
         </ui-nav-menu>

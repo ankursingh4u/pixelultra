@@ -29,6 +29,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 const FEATURE_LABELS = {
   duplicates: "Duplicate finder & bulk cleanup",
   rename: "Bulk rename with preview",
+  alttext: "Bulk alt text for image SEO",
   unused: "Unused-file detection",
 };
 

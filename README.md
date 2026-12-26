@@ -13,6 +13,7 @@ Built on React Router 7 + Shopify Polaris + Prisma (PostgreSQL).
 | Duplicate Finder | `/app/duplicatefinder` | `duplicates` (all plans) |
 | Unused Files | `/app/unusedfiles` | `unused` (Growth+) |
 | Bulk Rename | `/app/bulkrename` | `rename` (Starter+) |
+| Alt Text Manager | `/app/alttext` | `alttext` (Starter+) |
 | Billing | `/app/billing` | — |
 | Pricing wall | `/app/pricing` | shown when no active plan |
 | Privacy policy (public) | `/privacy` | — |
@@ -34,6 +35,10 @@ check and the Coolify proxy).
 - **Bulk Rename** — `fileUpdate` with a new `filename`. The extension must
   match the original (Files API rule) and videos can't be renamed, so both are
   enforced in the transform. Every change is previewed before apply.
+- **Alt Text Manager** — `fileUpdate` with a new `alt`, built from a template
+  (`{name}` = cleaned-up filename). By default only images with empty alt are
+  touched; overwriting existing alt is an explicit checkbox. Previewed before
+  apply; each applied update is one metered operation.
 
 Metering: fresh duplicate-scan hashes and applied renames count against the
 plan's monthly `monthlyFiles` quota; deletes, previews, unused-file scans, and

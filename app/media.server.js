@@ -297,6 +297,27 @@ export async function deleteFiles(admin, fileIds) {
   return { deleted, errors };
 }
 
+// Update alt text. `updates` is [{ id, alt }]. Same fileUpdate mutation as
+// renames — alt is the one field every File subtype (image, video, generic)
+// accepts.
+export async function updateAlts(admin, updates) {
+  const updated = [];
+  const errors = [];
+  for (const batch of chunk(updates, 25)) {
+    try {
+      const data = await gql(admin, FILE_RENAME_MUTATION, {
+        files: batch.map(({ id, alt }) => ({ id, alt })),
+      });
+      const res = data.fileUpdate;
+      updated.push(...(res.files || []).map((f) => f.id));
+      for (const e of res.userErrors || []) errors.push(e.message);
+    } catch (err) {
+      errors.push(err?.message || String(err));
+    }
+  }
+  return { updated, errors };
+}
+
 // Rename files. `renames` is [{ id, filename }]. The new filename's extension
 // must match the original (a Files API rule), so callers should preserve it.
 export async function renameFiles(admin, renames) {

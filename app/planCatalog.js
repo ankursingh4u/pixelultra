@@ -36,6 +36,7 @@ export const PLAN_TIERS = [
       "2,000 file operations / month",
       "Everything in Free",
       "Bulk rename with full preview",
+      "Bulk alt text for image SEO",
       "Filename clean-up (lowercase, dashes)",
     ],
   },

@@ -22,6 +22,7 @@
 export const FEATURES = [
   "duplicates", // duplicate finder (content-hash scan + cleanup)
   "rename",     // bulk rename
+  "alttext",    // bulk alt-text fill for image SEO
   "unused",     // files not used by any product + bulk cleanup
 ];
 
@@ -49,7 +50,7 @@ export const PLANS = [
     price: 19,
     priceAnnual: 190,
     monthlyFiles: 2000,
-    features: feat("duplicates", "rename"),
+    features: feat("duplicates", "rename", "alttext"),
   },
   {
     tier: "growth",
@@ -57,7 +58,7 @@ export const PLANS = [
     price: 49,
     priceAnnual: 490,
     monthlyFiles: 15000,
-    features: feat("duplicates", "rename", "unused"),
+    features: feat("duplicates", "rename", "alttext", "unused"),
   },
   {
     tier: "pro",
@@ -66,7 +67,7 @@ export const PLANS = [
     priceAnnual: 2499,
     monthlyFiles: 50000,
     // Same capabilities as Growth; Pro is purely a higher monthly quota.
-    features: feat("duplicates", "rename", "unused"),
+    features: feat("duplicates", "rename", "alttext", "unused"),
   },
 ];
 

@@ -64,6 +64,7 @@ export const loader = async ({ request }) => {
       tier: plan?.tier || "free",
       monthlyFiles: plan?.monthlyFiles ?? 200,
       rename: entitled(plan, "rename"),
+      alttext: entitled(plan, "alttext"),
       unused: entitled(plan, "unused"),
     },
     usage,
@@ -109,6 +110,15 @@ export default function Index() {
       onClick: () => navigate(plan.rename ? "/app/bulkrename" : "/app/billing"),
       available: plan.rename,
       badge: plan.rename ? undefined : { label: "Starter & up", tone: "attention" },
+    },
+    {
+      icon: "☰",
+      title: "Alt Text Manager",
+      desc: "Fill in missing image alt text in bulk from a template — better image SEO and accessibility, with a preview of every change.",
+      cta: plan.alttext ? "Fix alt text" : "Upgrade to Starter",
+      onClick: () => navigate(plan.alttext ? "/app/alttext" : "/app/billing"),
+      available: plan.alttext,
+      badge: plan.alttext ? undefined : { label: "Starter & up", tone: "attention" },
     },
   ];
 
